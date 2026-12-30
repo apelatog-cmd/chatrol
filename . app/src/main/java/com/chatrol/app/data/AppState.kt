@@ -1,7 +1,6 @@
 package com.chatrol.app.data
 
 import android.content.Context
-import android.net.Uri
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import org.json.JSONArray
