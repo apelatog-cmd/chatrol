@@ -7,7 +7,6 @@
         android:allowBackup="true"
         android:label="ChatRol"
         android:icon="@mipmap/ic_launcher"
-        android:roundIcon="@mipmap/ic_launcher_round"
         android:theme="@style/Theme.ChatRol"
         android:usesCleartextTraffic="false">
         <activity
