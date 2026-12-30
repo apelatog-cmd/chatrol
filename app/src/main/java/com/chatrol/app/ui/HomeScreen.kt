@@ -42,7 +42,7 @@ fun HomeScreen(onOpenChat: (String) -> Unit, onOpenSettings: () -> Unit) {
 
     val allTags = remember { CharacterRepo.all.flatMap { it.tags }.distinct().sorted() }
 
-    val filtered = AppState.characters.filter { c ->
+    val filtered: List<Character> = AppState.characters.filter { c ->
         val matchQ = query.isBlank() || c.name.contains(query, true) ||
                 c.hook.contains(query, true) || c.tags.any { it.contains(query, true) }
         val matchT = filter.isBlank() || c.tags.contains(filter)
@@ -88,7 +88,10 @@ fun HomeScreen(onOpenChat: (String) -> Unit, onOpenSettings: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(9.dp),
             horizontalArrangement = Arrangement.spacedBy(9.dp)
         ) {
-            itemsIndexed(filtered) { _, c ->
+            itemsIndexed(
+                items = filtered,
+                key = { _, c -> c.id }
+            ) { _, c ->
                 CharacterCard(c) { selected = c }
             }
         }
