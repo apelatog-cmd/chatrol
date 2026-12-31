@@ -15,6 +15,14 @@ object AppState {
     var model by mutableStateOf("gemma-4-uncensored")
     private var loaded = false
 
+    private val hombres = setOf("amigo-declaracion", "companero-insoportable")
+
+    fun retrato(id: String): String {
+        val n = (id.hashCode() and 0x7fffffff) % 99
+        val carpeta = if (hombres.contains(id)) "men" else "women"
+        return "https://randomuser.me/api/portraits/$carpeta/$n.jpg"
+    }
+
     fun load(ctx: Context) {
         if (loaded) return
         val prefs = ctx.getSharedPreferences("chatrol", Context.MODE_PRIVATE)
@@ -27,7 +35,7 @@ object AppState {
         for (c in CharacterRepo.all) {
             characters.add(
                 c.copy(
-                    photoUri = saved[c.id],
+                    photoUri = saved[c.id] ?: retrato(c.id),
                     chats = savedCounts[c.id] ?: c.chats
                 )
             )
@@ -76,8 +84,9 @@ object AppState {
     private fun savePhotos(ctx: Context) {
         val arr = JSONArray()
         for (c in characters) {
-            if (c.photoUri != null) {
-                arr.put(JSONObject().put("id", c.id).put("uri", c.photoUri))
+            val p = c.photoUri
+            if (p != null && !p.startsWith("https://randomuser")) {
+                arr.put(JSONObject().put("id", c.id).put("uri", p))
             }
         }
         file(ctx, "photos.json").writeText(arr.toString())
@@ -105,7 +114,9 @@ object AppState {
 
     fun formatChats(n: Int): String {
         return when {
-            n >= 1_000_000 -> "${"%.1f".format(n / 1_000_000f)}m"
+            n >= 1_000_000 -> "${
+                "%.1f".format(n / 1_000_000f)
+            }m"
             n >= 1_000 -> "${"%.1f".format(n / 1_000f)}k"
             else -> n.toString()
         }
